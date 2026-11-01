@@ -70,6 +70,7 @@ export default function Quiz() {
   const cfg = MODES[mode];
   const label = (m: ModeKey, it: Option) => MODES[m].label(it);
   const options = optsCache[pos] ?? [];
+  const longOptions = !cfg.arOpts && options.some(o => String(label(mode, o)).split(/\s+/).some(w => w.length > 12));
   const chosen = answers[pos] ?? null;
   const answered = chosen !== null;
   const hintOpen = !!hints[pos];
@@ -211,17 +212,18 @@ export default function Quiz() {
             )}
 
             {/* ---- варианты ---- */}
-            <View style={[styles.options, (cfg.single || mode === 'sira' || mode === 'surah' || mode === 'listen') ? { flexDirection: 'column' } : { flexDirection: 'row', flexWrap: 'wrap' }]}>
+            {/* длинные слова («Возвеличивающий») не влезают в половину ширины и ломаются посреди слова — тогда варианты в одну колонку */}
+            <View style={[styles.options, (cfg.single || mode === 'sira' || mode === 'surah' || mode === 'listen' || longOptions) ? { flexDirection: 'column' } : { flexDirection: 'row', flexWrap: 'wrap' }]}>
               {options.map((o, i) => {
                 const st = optState(o);
-                const single = cfg.single || mode === 'sira' || mode === 'surah' || mode === 'listen';
+                const single = cfg.single || mode === 'sira' || mode === 'surah' || mode === 'listen' || longOptions;
                 return (
                   <Pressable key={i} onPress={() => choose(o)} disabled={answered} accessibilityRole="button"
                     style={({ pressed }) => [styles.opt, single ? styles.optSingle : styles.optHalf, { backgroundColor: colors.card },
                       st === 'correct' && { borderColor: colors.correct, borderWidth: 2 }, st === 'wrong' && { borderColor: colors.wrong, borderWidth: 2 }, st === 'dim' && { opacity: 0.5 }, pressed && !answered && { transform: [{ scale: 0.98 }] }]}>
                     {cfg.arOpts
                       ? <Ar kind="arInline" color="label" style={{ fontSize: 30, lineHeight: 40, textAlign: 'center', flex: 1 }}>{label(mode, o)}</Ar>
-                      : <Txt style={{ flex: 1, textAlign: single ? 'left' : 'center', color: st === 'wrong' ? colors.labelSecondary : colors.label }}>{label(mode, o)}</Txt>}
+                      : <Txt style={{ flex: 1, textAlign: single ? 'left' : 'center', color: st === 'wrong' ? colors.labelSecondary : colors.label }} numberOfLines={3} adjustsFontSizeToFit minimumFontScale={0.85}>{label(mode, o)}</Txt>}
                     {st === 'correct' && <Icon name="checkmark" size={20} color={colors.correct} />}
                     {st === 'wrong' && <Icon name="xmark" size={20} color={colors.wrong} />}
                   </Pressable>
