@@ -1,4 +1,4 @@
-/* Тема приложения: шесть тем из дизайн-системы, выбор пользователя в Профиле.
+/* Тема приложения: палитры и стили, выбор пользователя в Профиле.
    useTheme() отдаёт цвета, шрифты и флаги; всё рисуется через них. */
 import React, { createContext, useContext, useMemo } from 'react';
 import { COLORS, FONTS, THEME_IDS, THEME_NAMES, type Colors, type ThemeId } from './tokens';
@@ -25,7 +25,7 @@ export type Theme = {
   nightMidnight: boolean;
 };
 
-export const LIGHT_THEMES: ThemeId[] = ['parchment', 'sand', 'morning'];
+export const LIGHT_THEMES: ThemeId[] = ['sapphire', 'parchment', 'sand', 'morning'];
 export const isDarkTheme = (id: ThemeId) => !LIGHT_THEMES.includes(id);
 
 const Ctx = createContext<Theme | null>(null);
@@ -33,8 +33,11 @@ const Ctx = createContext<Theme | null>(null);
 export function ThemeProvider({ children, night = false }: { children: React.ReactNode; night?: boolean }) {
   const s = useThemeSettings();
   const value = useMemo<Theme>(() => {
-    const id: ThemeId = s.nightMidnight && night && isDarkTheme(s.theme) ? 'midnight' : s.theme;
-    const style = styleById(s.style);
+    const id: ThemeId = s.nightMidnight && night && (s.theme === 'sapphire' || isDarkTheme(s.theme)) ? 'midnight' : s.theme;
+    const base = styleById(s.style);
+    const style: Style = base.id === 'focus'
+      ? { ...base, font: 'manrope', tabbar: 'pill' }
+      : base;
     return {
       id, name: THEME_NAMES[id], colors: COLORS[id], isDark: isDarkTheme(id), pattern: s.pattern,
       style, r: v => scaleRadius(style.radius, v), ui: w => uiFont(style.font as FontKind, w),
