@@ -1,28 +1,8 @@
-/* Иконки: шесть иконок намазов (контур 1.8 на сетке 24, цвет из токенов prayer-*) и заменители SF Symbols для веба/Android.
+/* Иконки: заменители SF Symbols для веба/Android (контур на сетке 24).
    На iOS в нативной сборке таб-бар и системные кнопки используют SF Symbols по именам из README дизайн-системы. */
 import React from 'react';
 import Svg, { Path, Circle } from 'react-native-svg';
 import { useTheme } from '../theme/ThemeProvider';
-import type { PrayerKey } from '../lib/prayer';
-
-const PRAYER_PATHS: Record<PrayerKey, React.ReactNode> = {
-  fajr: <><Path d="M14.5 3.5a7.5 7.5 0 1 0 6 12.5 8.5 8.5 0 0 1-6-12.5z" /><Path d="M5 5.5v3M3.5 7h3" /></>,
-  sunrise: <><Path d="M3 18h18M7 18a5 5 0 0 1 10 0" /><Path d="M12 9V3m-2.5 2.5L12 3l2.5 2.5M4.5 12.5l1.3.8M19.5 12.5l-1.3.8" /></>,
-  dhuhr: <><Circle cx={12} cy={12} r={4} /><Path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7" /></>,
-  asr: <><Circle cx={12} cy={13} r={3.5} /><Path d="M12 5.5V3.5M5.5 7.5 4 6M18.5 7.5 20 6M3 21h18M4.5 13H2.5M21.5 13h-2" /></>,
-  maghrib: <><Path d="M3 18h18M7 18a5 5 0 0 1 10 0" /><Path d="M12 3v6m-2.5-2.5L12 9l2.5-2.5M4.5 12.5l1.3.8M19.5 12.5l-1.3.8" /></>,
-  isha: <><Path d="M13 3a8 8 0 1 0 8 9.5A6.5 6.5 0 0 1 13 3z" /><Path d="M5 4.5v2M4 5.5h2M8.5 9v2M7.5 10h2" /></>,
-};
-
-export function PrayerIcon({ prayer, size = 24, dim = false }: { prayer: PrayerKey; size?: number; dim?: boolean }) {
-  const { colors } = useTheme();
-  const color = { fajr: colors.prayerFajr, sunrise: colors.prayerSunrise, dhuhr: colors.prayerDhuhr, asr: colors.prayerAsr, maghrib: colors.prayerMaghrib, isha: colors.prayerIsha }[prayer];
-  return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" opacity={dim ? 0.55 : 1}>
-      {PRAYER_PATHS[prayer]}
-    </Svg>
-  );
-}
 
 export type IconName = 'sliders' | 'play' | 'stop' | 'share' | 'chevronRight' | 'chevronLeft' | 'house' | 'book' | 'person' | 'location' | 'calendar' | 'xmark' | 'checkmark' | 'backspace' | 'arrowRight' | 'speaker' | 'star' | 'moon' | 'bell' | 'map';
 

@@ -13,16 +13,10 @@
       "buildNumber": "1",
       "supportsTablet": false,
       "infoPlist": {
-        "CFBundleDisplayName": "ISLAM UA",
+        "CFBundleDisplayName": "Kalimo",
         "CFBundleDevelopmentRegion": "ru",
         "CFBundleLocalizations": [
-          "ru",
-          "uk"
-        ],
-        "NSLocationWhenInUseUsageDescription": "Нужно для точного расчёта времени намаза и направления Киблы.",
-        "NSMotionUsageDescription": "Нужно для компаса Киблы.",
-        "UIBackgroundModes": [
-          "audio"
+          "ru"
         ],
         "ITSAppUsesNonExemptEncryption": false
       },
@@ -74,18 +68,11 @@
         }
       ],
       [
-        "expo-location",
-        {
-          "locationWhenInUsePermission": "Нужно для точного расчёта времени намаза и направления Киблы."
-        }
-      ],
-      [
         "expo-audio",
         {
           "microphonePermission": false
         }
       ],
-      "expo-sensors",
       "./plugins/withoutPush.js"
     ],
     "experiments": {

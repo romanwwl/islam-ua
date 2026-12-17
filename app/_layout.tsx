@@ -8,10 +8,8 @@ import { useFonts } from 'expo-font';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { hydrate } from '../lib/storage';
-import { initSettings, prayerStore, notifyStore } from '../lib/settings';
+import { initSettings } from '../lib/settings';
 import { initProgress } from '../lib/progress';
-import { reschedule } from '../lib/notify';
-import { nextPrayer } from '../lib/prayer';
 import { ThemeProvider, useTheme } from '../theme/ThemeProvider';
 import { Background } from '../components/Background';
 
@@ -29,7 +27,6 @@ function Shell() {
       <NavThemeProvider value={navTheme}>
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: 'transparent' }, animation: 'slide_from_right' }}>
           <Stack.Screen name="(tabs)" />
-          <Stack.Screen name="schedule" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
           <Stack.Screen name="appearance" options={{ animation: 'slide_from_right' }} />
         </Stack>
       </NavThemeProvider>
@@ -61,9 +58,8 @@ export default function RootLayout() {
       initSettings();
       initProgress();
       setReady(true);
-      const p = prayerStore.get();
-      setNight(nextPrayer(new Date(), p).key === 'fajr');
-      if (notifyStore.get().on) reschedule(p, notifyStore.get()).catch(() => {});
+      const h = new Date().getHours();
+      setNight(h >= 21 || h < 6); // «ночь» для темы «Ночью — Полночь»
     })();
   }, []);
 

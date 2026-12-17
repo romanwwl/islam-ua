@@ -1,27 +1,17 @@
 /* Режимы тестов, колоды, варианты ответа и незавершённые сессии. */
 import LETTERS_JSON from '../data/letters.json';
-import SIRA_JSON from '../data/sira.json';
-import QURAN_JSON from '../data/quran.json';
 import NUMBERS_JSON from '../data/numbers.json';
-import { AYAT, NAMES, SURAHS, type Ayah, type Name, type Surah } from './daily';
-import { WORDS, SPELL_WORDS, MISSING, HARAKAT_ITEMS, type Word } from './spelling';
+import { WORDS, SPELL_WORDS, MISSING, HARAKAT_ITEMS } from './spelling';
 import { pickDeck, modeStats } from './progress';
 import { loadRaw, save } from './storage';
 
 export type Letter = { c: string; name: string; sound: string; ex: { w: string; hi: number; tl: string; tr: string }; audio?: string };
-export type SiraQ = { q: string; a: string[]; ans?: string; why?: string };
-export type QuranWord = { ar: string; ru: string; tr: string; n: number; cat: string; ref: string; ex: string; exl: string; ext: string };
 export type NumberItem = { id: string; n: number; kind: 'word' | 'digit'; ar: string; tl: string; digit: string; cat: string };
 
 export const LETTERS = LETTERS_JSON as Letter[];
-export const SIRA = SIRA_JSON as SiraQ[];
-export const QURAN = QURAN_JSON as QuranWord[];
 export const NUMBERS = NUMBERS_JSON as NumberItem[];
 
-/* Аяты на слух: известные аяты с не слишком длинным переводом */
-export const LISTEN: Ayah[] = AYAT.filter(a => a.ru.length <= 200);
-
-export type ModeKey = 'alphabet' | 'numbers' | 'names' | 'dict' | 'quran' | 'sira' | 'surah' | 'listen' | 'spell' | 'missing' | 'harakat';
+export type ModeKey = 'alphabet' | 'numbers' | 'dict' | 'spell' | 'missing' | 'harakat';
 export type AnyItem = any;
 
 export type Mode = {
@@ -32,14 +22,9 @@ export type Mode = {
 /* round — сколько вопросов в одном прохождении (только Словарь и правописание; иначе все элементы);
    id — стабильный ключ элемента для прогресса; glyph — символ на карточке раздела. */
 export const MODES: Record<ModeKey, Mode> = {
-  alphabet: { title: 'Алфавит',      data: LETTERS, label: l => l.name, id: l => l.c,  glyph: 'ب' },
-  numbers:  { title: 'Цифры',        data: NUMBERS, label: x => String(x.n), id: x => x.id, glyph: '٧', sameCat: true },
-  names:    { title: 'Имена Аллаха', data: NAMES,   label: n => n.tr,   id: n => n.ar, glyph: 'الله',   ordered: true },
+  alphabet: { title: 'Буквы',        data: LETTERS, label: l => l.name, id: l => l.c,  glyph: 'ب' },
+  numbers:  { title: 'Числа',        data: NUMBERS, label: x => String(x.n), id: x => x.id, glyph: '٧', sameCat: true },
   dict:     { title: 'Словарь',      data: WORDS,   label: w => w.tr,   id: w => w.ar, glyph: 'بَيْت',  round: 30 },
-  quran:    { title: 'Коран',        data: QURAN,   label: w => w.tr,   id: w => w.ar, glyph: 'قُرْآن', sameCat: true },
-  sira:     { title: 'Сира',         data: SIRA,    label: x => (x.ans !== undefined ? x.ans : x.a[0]), id: x => x.q, glyph: 'سِيرَة' },
-  surah:    { title: 'Суры',         data: SURAHS,  label: s => s.lb,   id: s => String(s.n), glyph: '114', latin: true },
-  listen:   { title: 'На слух',      data: LISTEN,  label: a => a.ru,   id: a => a.ref, glyph: 'سَمَاع', single: true },
   spell:    { title: 'Собери слово', data: SPELL_WORDS, label: w => w.sk, id: w => w.ar, glyph: 'ب+ي+ت', round: 20, custom: 'spell' },
   missing:  { title: 'Найди букву', data: MISSING, label: x => (x.ans !== undefined ? x.ans : x.letter), id: x => x.ar, glyph: 'كتـ؟ب', round: 30, ownOpts: true, arOpts: true },
   harakat:  { title: 'Огласовки',    data: HARAKAT_ITEMS, label: x => (x.ans !== undefined ? x.ans : x.ar), id: x => x.ar, glyph: 'ـَـُـِ', round: 30, ownOpts: true, arOpts: true, single: true },
@@ -92,13 +77,6 @@ export function highlightParts(word: string, hi: number) {
   };
 }
 
-export function ayatWord(n: number) {
-  const m = n % 100, d = n % 10;
-  if (m >= 11 && m <= 14) return 'аятов';
-  if (d === 1) return 'аят';
-  if (d >= 2 && d <= 4) return 'аята';
-  return 'аятов';
-}
 
 export type DeckEntry = { mode: ModeKey; item: AnyItem };
 /* Колода на одно прохождение — сначала то, что ждёт повтора, потом новое */
@@ -108,13 +86,10 @@ export function buildDeck(mode: ModeKey): DeckEntry[] {
   return pickDeck(mode, cfg.data, cfg.id, cfg.round).map(item => ({ mode, item }));
 }
 
-export function surahName(n: number): string { return SURAHS[n - 1]?.ru || ''; }
-
 export type Option = AnyItem & { ans?: string };
 /* Варианты ответа для текущего вопроса */
 export function buildOptions(mode: ModeKey, current: AnyItem): Option[] {
   const cfg = MODES[mode];
-  if (mode === 'sira') return shuffle(current.a.map((s: string) => ({ ans: s })));
   if (cfg.ownOpts) return shuffle(current.opts.map((s: string) => ({ ans: s })));
   const label = cfg.label;
   const correct = label(current);
@@ -182,7 +157,7 @@ export function restoreSession(key: string): { session: Session; state: SessionS
   const optsCache = s.opts.map((ids, i) => {
     if (!ids || !ids.length) return undefined;
     const m = deck[i].mode;
-    if (m === 'sira' || MODES[m].ownOpts) return ids.map(ans => ({ ans }));
+    if (MODES[m].ownOpts) return ids.map(ans => ({ ans }));
     const o = ids.map(id => findItem(m, id)).filter(Boolean) as Option[];
     return o.length ? o : undefined;
   });
