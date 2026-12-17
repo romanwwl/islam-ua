@@ -1,7 +1,7 @@
 /* Прогресс обучения — локально, структура готова к синхронизации в облако.
    items[key] = { s: серия верных подряд, ok, bad, due: когда повторить (ms), last: ms, days: [YYYY-MM-DD верных ответов] }
    Элемент «выучен», когда на него ответили верно в 3 разных дня. Повтор — по растущим интервалам. */
-import { load, save } from './storage';
+import { load, save, removeItem } from './storage';
 
 const KEY = 'islamua_progress';
 const INTERVALS = [0, 1, 3, 7, 14, 30, 60]; // дней до следующего повтора при серии s
@@ -18,7 +18,7 @@ const notify = () => { for (const f of listeners) f(); };
 export function initProgress() { data = load(KEY, empty()); if (!data.items) data = empty(); notify(); }
 export function onProgress(fn: () => void) { listeners.add(fn); return () => { listeners.delete(fn); }; }
 
-const dayKey = (d: Date = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+export const dayKey = (d: Date = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const persist = () => { save(KEY, data); notify(); };
 
 export const itemKey = (mode: string, id: string) => `${mode}:${id}`;
@@ -134,4 +134,9 @@ export function dueAcross(modesItems: Record<string, { items: any[]; idOf: (x: a
 
 export function getName() { return data.name || ''; }
 export function setName(n: string) { data.name = (n || '').trim().slice(0, 30); persist(); }
-export function resetProgress() { data = empty(); persist(); }
+export function resetProgress() {
+  removeItem('islamua_mix_v1');
+  removeItem('islamua_sessions');
+  data = empty();
+  persist();
+}

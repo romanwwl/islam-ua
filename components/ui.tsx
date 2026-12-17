@@ -37,7 +37,7 @@ export function Ar({ kind = 'arText', color = 'arabic', bold = false, style, chi
 
 /* Карточка на фоне — сплошная заливка card, скругление 26 */
 export function Card({ style, strong = false, children, ...rest }: ViewProps & { strong?: boolean }) {
-  const { colors, style: st, r, isDark } = useTheme();
+  const { colors, style: st, r, isDark, id } = useTheme();
   const k = st.cards;
   const look: ViewStyle =
     k === 'glass' ? { backgroundColor: strong ? colors.fillStrong : colors.glassSelected, borderWidth: 1, borderColor: colors.separator }
@@ -45,14 +45,15 @@ export function Card({ style, strong = false, children, ...rest }: ViewProps & {
     : k === 'flat' ? { backgroundColor: strong ? colors.fillStrong : colors.fill }
     : k === 'none' ? { backgroundColor: strong ? colors.fill : 'transparent', borderRadius: 0, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.separator }
     : { backgroundColor: strong ? colors.cardStrong : colors.card };
-  return <View {...rest} style={[{ borderRadius: r(RADIUS.card), padding: SPACE[16] }, look, style]}>{children}</View>;
+  return <View {...rest} style={[{ borderRadius: r(RADIUS.card), padding: SPACE[16] }, look,
+    id === 'sapphire' && k === 'solid' && styles.surface, style]}>{children}</View>;
 }
 
 /* Подпись секции капителью над карточкой */
 export function SectionHeader({ children, style }: { children: React.ReactNode; style?: StyleProp<ViewStyle> }) {
   return (
-    <View style={[{ paddingHorizontal: SPACE[16], paddingBottom: 6 }, style]}>
-      <Txt kind="footnote" color="labelSecondary" style={{ fontWeight: '600', textTransform: 'uppercase' }}>{children}</Txt>
+    <View style={[{ paddingHorizontal: 2, paddingBottom: 10 }, style]}>
+      <Txt kind="footnote" color="labelSecondary" style={{ fontSize: 18, lineHeight: 26, fontWeight: '800' }}>{children}</Txt>
     </View>
   );
 }
@@ -80,7 +81,7 @@ export function Button({ title, variant = 'filled', small = false, disabled, ico
   return (
     <Tap onPress={onPress} disabled={disabled} accessibilityRole="button" style={[styles.btn, small && styles.btnSmall, variant === 'plain' && { paddingHorizontal: 8 }, { backgroundColor: disabled ? colors.fill : bg, opacity: disabled ? 0.6 : 1 }, style]}>
       {icon}
-      <Text style={{ fontSize: small ? 15 : 17, lineHeight: small ? 20 : 22, fontWeight: small ? '500' : '600', letterSpacing: small ? -0.23 : -0.43, color: disabled ? colors.labelTertiary : fg, fontFamily: ui(small ? 500 : 600) }}>{title}</Text>
+      <Text style={{ fontSize: small ? 15 : 17, lineHeight: small ? 20 : 22, fontWeight: '700', letterSpacing: small ? -0.23 : -0.43, color: disabled ? colors.labelTertiary : fg, fontFamily: ui(700), textAlign: 'center', flexShrink: 1 }}>{title}</Text>
     </Tap>
   );
 }
@@ -100,7 +101,8 @@ export function Row({ title, detail, onPress, first = false, right }: { title: s
 }
 
 const styles = StyleSheet.create({
-  btn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, height: 50, paddingHorizontal: 24, borderRadius: RADIUS.capsule },
-  btnSmall: { height: 28, paddingHorizontal: 12 },
+  surface: { borderWidth: 1, borderColor: '#E2E8F7', borderRadius: 22, boxShadow: '0 3px 8px rgba(38, 54, 114, 0.035)' },
+  btn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 52, paddingVertical: 12, paddingHorizontal: 20, borderRadius: 17 },
+  btnSmall: { minHeight: 36, paddingVertical: 6, paddingHorizontal: 14 },
   row: { minHeight: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: SPACE[16] },
 });
