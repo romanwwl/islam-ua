@@ -1,4 +1,4 @@
-/* Стили приложения — не цвета, а компоновка и элементы: как показан отсчёт, намазы, карточки, таб-бар, шапка, Учёба.
+/* Стили приложения — не цвета, а компоновка и элементы: карточки, таб-бар, шапка, шрифт, Учёба. Поля hero и prayers остались от ISLAM UA и в Kalimo не используются.
    Выбираются в Профиль → Оформление → Стиль. Каждый стиль — набор независимых «рычагов», экраны читают их через useTheme().style. */
 
 export type HeroKind = 'numerals' | 'ring' | 'block' | 'line' | 'tile';
@@ -19,17 +19,17 @@ export type Style = {
 export type StyleId = 'focus' | 'timeline' | 'ring' | 'tiles' | 'list' | 'poster' | 'grid' | 'minimal' | 'card' | 'column' | 'dial';
 
 export const STYLES: Style[] = [
-  { id: 'focus',    name: 'Фокус',      desc: 'Крупный отсчёт, ряд намазов, карточки, стеклянный таб-бар',           hero: 'numerals', prayers: 'chips',    cards: 'solid',    tabbar: 'floating', radius: 'round', font: 'system',  header: 'logo',    learn: 'cards' },
-  { id: 'timeline', name: 'Таймлайн',   desc: 'Намазы вертикальной лентой, тонкие рамки, шрифт Manrope',              hero: 'numerals', prayers: 'timeline', cards: 'outlined', tabbar: 'flat',     radius: 'soft',  font: 'manrope', header: 'logo',    learn: 'rows' },
-  { id: 'ring',     name: 'Кольцо',     desc: 'Кольцо прогресса до намаза, стеклянные карточки, плитки в Учёбе',      hero: 'ring',     prayers: 'chips',    cards: 'glass',    tabbar: 'floating', radius: 'round', font: 'system',  header: 'plain',   learn: 'tiles' },
-  { id: 'tiles',    name: 'Изразцы',    desc: 'Цветные плитки намазов, отсчёт на цветной карте, шрифт Nunito',       hero: 'block',    prayers: 'tiles',    cards: 'solid',    tabbar: 'pill',     radius: 'round', font: 'nunito',  header: 'logo',    learn: 'colored' },
-  { id: 'list',     name: 'Список',     desc: 'Одна строка про следующий намаз, список времён, плоские карточки',     hero: 'line',     prayers: 'list',     cards: 'flat',     tabbar: 'flat',     radius: 'soft',  font: 'system',  header: 'compact', learn: 'rows' },
-  { id: 'poster',   name: 'Афиша',      desc: 'Дата огромная, острые углы, таб-бар только из иконок',                hero: 'numerals', prayers: 'chips',    cards: 'outlined', tabbar: 'icons',    radius: 'sharp', font: 'manrope', header: 'big',     learn: 'cards' },
-  { id: 'grid',     name: 'Сетка',      desc: 'Всё плитками: отсчёт и намазы в одной сетке',                         hero: 'tile',     prayers: 'mono',     cards: 'solid',    tabbar: 'floating', radius: 'round', font: 'system',  header: 'plain',   learn: 'tiles' },
+  { id: 'focus',    name: 'Фокус',      desc: 'Сплошные карточки, стеклянный таб-бар, Учёба карточками',           hero: 'numerals', prayers: 'chips',    cards: 'solid',    tabbar: 'floating', radius: 'round', font: 'system',  header: 'logo',    learn: 'cards' },
+  { id: 'timeline', name: 'Таймлайн',   desc: 'Тонкие рамки, шрифт Manrope, Учёба строками',              hero: 'numerals', prayers: 'timeline', cards: 'outlined', tabbar: 'flat',     radius: 'soft',  font: 'manrope', header: 'logo',    learn: 'rows' },
+  { id: 'ring',     name: 'Кольцо',     desc: 'Стеклянные карточки, Учёба плитками',      hero: 'ring',     prayers: 'chips',    cards: 'glass',    tabbar: 'floating', radius: 'round', font: 'system',  header: 'plain',   learn: 'tiles' },
+  { id: 'tiles',    name: 'Изразцы',    desc: 'Цветные плитки в Учёбе, шрифт Nunito, таб-бар с «таблеткой»',       hero: 'block',    prayers: 'tiles',    cards: 'solid',    tabbar: 'pill',     radius: 'round', font: 'nunito',  header: 'logo',    learn: 'colored' },
+  { id: 'list',     name: 'Список',     desc: 'Плоские карточки, компактная шапка, Учёба строками',     hero: 'line',     prayers: 'list',     cards: 'flat',     tabbar: 'flat',     radius: 'soft',  font: 'system',  header: 'compact', learn: 'rows' },
+  { id: 'poster',   name: 'Афиша',      desc: 'Крупный заголовок, острые углы, таб-бар только из иконок',                hero: 'numerals', prayers: 'chips',    cards: 'outlined', tabbar: 'icons',    radius: 'sharp', font: 'manrope', header: 'big',     learn: 'cards' },
+  { id: 'grid',     name: 'Сетка',      desc: 'Сплошные карточки, Учёба плитками',                         hero: 'tile',     prayers: 'mono',     cards: 'solid',    tabbar: 'floating', radius: 'round', font: 'system',  header: 'plain',   learn: 'tiles' },
   { id: 'minimal',  name: 'Минимум',    desc: 'Без карточек: текст и тонкие линии, таб-бар из слов',                 hero: 'line',     prayers: 'timeline', cards: 'none',     tabbar: 'labels',   radius: 'sharp', font: 'system',  header: 'plain',   learn: 'rows' },
-  { id: 'card',     name: 'Карточка',   desc: 'Отсчёт на цветной карте, стекло, таб-бар с цветной «таблеткой»',      hero: 'block',    prayers: 'chips',    cards: 'glass',    tabbar: 'pill',     radius: 'round', font: 'nunito',  header: 'compact', learn: 'tiles' },
-  { id: 'column',   name: 'Колонка',    desc: 'Газетная колонка: большая дата, лента намазов, без карточек',         hero: 'numerals', prayers: 'timeline', cards: 'none',     tabbar: 'flat',     radius: 'soft',  font: 'manrope', header: 'big',     learn: 'cards' },
-  { id: 'dial',     name: 'Циферблат',  desc: 'Кольцо и цветные плитки намазов, иконки в таб-баре',                  hero: 'ring',     prayers: 'tiles',    cards: 'outlined', tabbar: 'icons',    radius: 'round', font: 'system',  header: 'logo',    learn: 'colored' },
+  { id: 'card',     name: 'Карточка',   desc: 'Стекло, шрифт Nunito, таб-бар с цветной «таблеткой»',      hero: 'block',    prayers: 'chips',    cards: 'glass',    tabbar: 'pill',     radius: 'round', font: 'nunito',  header: 'compact', learn: 'tiles' },
+  { id: 'column',   name: 'Колонка',    desc: 'Крупный заголовок, без карточек, шрифт Manrope',         hero: 'numerals', prayers: 'timeline', cards: 'none',     tabbar: 'flat',     radius: 'soft',  font: 'manrope', header: 'big',     learn: 'cards' },
+  { id: 'dial',     name: 'Циферблат',  desc: 'Тонкие рамки, цветные плитки в Учёбе, иконки в таб-баре',                  hero: 'ring',     prayers: 'tiles',    cards: 'outlined', tabbar: 'icons',    radius: 'round', font: 'system',  header: 'logo',    learn: 'colored' },
 ];
 
 export const STYLE_IDS = STYLES.map(s => s.id);

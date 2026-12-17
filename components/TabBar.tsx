@@ -1,4 +1,4 @@
-/* Таб-бар: Сегодня · Учёба · Профиль. Вид зависит от стиля (Оформление → Стиль):
+/* Таб-бар: Учёба · Профиль. Вид зависит от стиля (Оформление → Стиль):
    floating — плавающая стеклянная капсула; flat — классическая полоса во всю ширину; pill — плавающая, выбранная вкладка цветной «таблеткой»;
    icons — только иконки; labels — только слова. */
 import React from 'react';
@@ -14,8 +14,7 @@ import { RADIUS, SIZE } from '../theme/tokens';
 import { hapticTap } from '../lib/haptics';
 
 const TABS: Record<string, { label: string; icon: IconName }> = {
-  index: { label: 'Сегодня', icon: 'house' },
-  learn: { label: 'Учёба', icon: 'book' },
+  index: { label: 'Учёба', icon: 'book' },
   profile: { label: 'Профиль', icon: 'person' },
 };
 

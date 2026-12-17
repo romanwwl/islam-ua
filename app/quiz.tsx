@@ -1,7 +1,7 @@
-/* Универсальный тест для 10 режимов и «Повторения»: карточка вопроса, 4 варианта, назад · Дальше, панель с разбором,
+/* Универсальный тест для всех режимов и «Повторения»: карточка вопроса, 4 варианта, назад · Дальше, панель с разбором,
    статистика, «Начать заново», результат. Сессия сохраняется — можно выйти и продолжить с того же вопроса. */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ScrollView, View, Pressable, Text, StyleSheet, ActivityIndicator, type ScrollViewInstance } from 'react-native';
+import { ScrollView, View, Pressable, Text, StyleSheet, type ScrollViewInstance } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,11 +10,10 @@ import { Card, Txt, Ar, Button, Tap } from '../components/ui';
 import { Icon } from '../components/Icons';
 import { Toggle } from '../components/Toggle';
 import { useTheme } from '../theme/ThemeProvider';
-import { MODES, MODE_KEYS, NONCONNECT, displayForm, letterForms, highlightParts, ayatWord, buildOptions, buildDeck, resultMessage, surahName, saveSession, clearSession, restoreSession, type DeckEntry, type ModeKey, type Option, type Session } from '../lib/quiz';
+import { MODES, MODE_KEYS, NONCONNECT, displayForm, letterForms, highlightParts, buildOptions, buildDeck, resultMessage, saveSession, clearSession, restoreSession, type DeckEntry, type ModeKey, type Option, type Session } from '../lib/quiz';
 import { record, dueAcross } from '../lib/progress';
 import { hapticCorrect, hapticWrong } from '../lib/haptics';
-import { refLabel as ayahRefLabel } from '../lib/daily';
-import { playAyah, stopAyah, onAudio, playLetter, type AudioState } from '../lib/audio';
+import { playLetter } from '../lib/audio';
 import { gapParts } from '../lib/spelling';
 import { SPACE, RADIUS } from '../theme/tokens';
 
@@ -60,8 +59,6 @@ export default function Quiz() {
   const [hints, setHints] = useState<number[]>(init ? init.hints : []);
   const [finished, setFinished] = useState(false);
   const [formsMode, setFormsMode] = useState(false);
-  const [audio, setAudio] = useState<AudioState>('ended');
-  const [heard, setHeard] = useState<Record<number, boolean>>({});
   const scrollRef = useRef<ScrollViewInstance>(null);
 
   const entry = deck[pos] ?? null;
@@ -73,7 +70,6 @@ export default function Quiz() {
   const longOptions = !cfg.arOpts && options.some(o => String(label(mode, o)).split(/\s+/).some(w => w.length > 12));
   const chosen = answers[pos] ?? null;
   const answered = chosen !== null;
-  const hintOpen = !!hints[pos];
   const correctLabel = current ? label(mode, current) : '';
   const isCorrect = (i: number) => answers[i] != null && label(deck[i].mode, answers[i] as Option) === label(deck[i].mode, deck[i].item);
   const total = answers.filter(a => a != null).length;
@@ -102,11 +98,6 @@ export default function Quiz() {
 
   useEffect(() => { if (deck.length) goTo(init ? init.pos : 0); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // аудио: состояние и остановка при смене вопроса
-  useEffect(() => onAudio(s => setAudio(s)), []);
-  useEffect(() => { stopAyah(); setAudio('ended'); }, [pos]);
-  useEffect(() => () => { stopAyah(); }, []);
-
   function next() {
     if (!answered) return;
     if (pos + 1 >= deck.length) { if (allAnswered) { setFinished(true); clearSession(session); } return; }
@@ -131,8 +122,6 @@ export default function Quiz() {
     record(mode, cfg.id(current), ok);
     persist({ deck, optsCache, answers: an, hints, pos });
   }
-  function showHint() { const hs = [...hints]; hs[pos] = 1; setHints(hs); persist({ deck, optsCache, answers, hints: hs, pos }); }
-  function playCurrent() { if (mode !== 'listen' || !current) return; setHeard(h => ({ ...h, [pos]: true })); playAyah(current.ref); }
 
   const optState = (o: Option): 'idle' | 'correct' | 'wrong' | 'dim' => {
     if (!answered) return 'idle';
@@ -141,7 +130,6 @@ export default function Quiz() {
     return 'dim';
   };
   const title = session.title + (session.mode === null && entry ? ` · ${MODES[mode].title}` : '');
-  const quranRef = (w: any) => { const [s, a] = w.ref.split(':'); return `Сура ${s} «${surahName(+s)}», аят ${a}`; };
 
   if (!deck.length) {
     return (
@@ -165,7 +153,6 @@ export default function Quiz() {
                   <Ar kind="arLetter" style={{ textAlign: 'center' }}>{glyph}</Ar>
                 </Pressable>
               )}
-              {mode === 'surah' && (<><Txt style={styles.bigNum}>{current.n}</Txt><Txt kind="subheadline" color="labelSecondary">Сура № {current.n} из 114</Txt></>)}
               {mode === 'numbers' && (<><Ar kind="arWord" style={{ textAlign: 'center' }}>{current.ar}</Ar>{current.kind === 'word' && <Txt kind="subheadline" color="labelSecondary">{current.tl}</Txt>}</>)}
               {mode === 'missing' && (() => { const g = gapParts(current.sk, current.idx); return (
                 <>
@@ -176,24 +163,9 @@ export default function Quiz() {
                 </>
               ); })()}
               {mode === 'harakat' && (<><Ar kind="arWord" style={{ textAlign: 'center' }}>{current.sk}</Ar><Txt kind="subheadline" color="labelSecondary">{current.ru}  ·  {current.tr}</Txt><Txt kind="footnote" color="labelTertiary">Как правильно огласовать?</Txt></>)}
-              {mode === 'listen' && (
-                <>
-                  <Tap onPress={playCurrent} accessibilityRole="button" accessibilityLabel="Прослушать аят" style={[styles.playBig, { backgroundColor: colors.accent }]}>
-                    {audio === 'loading' ? <ActivityIndicator color={colors.onAccent} /> : <Icon name={audio === 'playing' ? 'stop' : 'play'} size={34} color={colors.onAccent} />}
-                  </Tap>
-                  <Txt kind="subheadline" color="labelSecondary" style={{ textAlign: 'center' }}>
-                    {audio === 'error' ? 'Не удалось загрузить аудио — проверьте интернет' : audio === 'playing' ? 'Слушайте… нажмите, чтобы остановить' : audio === 'loading' ? 'Загрузка…' : heard[pos] ? 'Нажмите, чтобы прослушать ещё раз' : 'Прослушайте аят и выберите его перевод'}
-                  </Txt>
-                </>
-              )}
-              {mode === 'sira' && <Txt kind="title" style={{ textAlign: 'center', fontWeight: '600' }}>{current.q}</Txt>}
-              {mode === 'names' && (<><Ar kind="arWord" style={{ textAlign: 'center' }}>{current.ar}</Ar><Txt kind="subheadline" color="labelSecondary">{current.ru}  ·  {current.lat}</Txt></>)}
-              {(mode === 'dict' || mode === 'quran') && (<><Ar kind="arWord" style={{ textAlign: 'center' }}>{current.ar}</Ar><Txt kind="subheadline" color="labelSecondary">{current.ru}</Txt></>)}
+              {mode === 'dict' && (<><Ar kind="arWord" style={{ textAlign: 'center' }}>{current.ar}</Ar><Txt kind="subheadline" color="labelSecondary">{current.ru}</Txt></>)}
 
               {mode === 'alphabet' && <Button small variant="gray" title="Слушать" icon={<Icon name="speaker" size={16} color={colors.accent} />} onPress={() => playLetter(current.audio)} />}
-              {mode === 'surah' && (hintOpen
-                ? <Txt kind="callout" color="labelSecondary" style={{ textAlign: 'center' }}>{current.t} сура · {current.ay} {ayatWord(current.ay)} · {current.hint}</Txt>
-                : !answered && <Button small variant="gray" title="Подсказка" onPress={showHint} />)}
             </Card>
 
             {mode === 'alphabet' && (
@@ -213,10 +185,10 @@ export default function Quiz() {
 
             {/* ---- варианты ---- */}
             {/* длинные слова («Возвеличивающий») не влезают в половину ширины и ломаются посреди слова — тогда варианты в одну колонку */}
-            <View style={[styles.options, (cfg.single || mode === 'sira' || mode === 'surah' || mode === 'listen' || longOptions) ? { flexDirection: 'column' } : { flexDirection: 'row', flexWrap: 'wrap' }]}>
+            <View style={[styles.options, (cfg.single || longOptions) ? { flexDirection: 'column' } : { flexDirection: 'row', flexWrap: 'wrap' }]}>
               {options.map((o, i) => {
                 const st = optState(o);
-                const single = cfg.single || mode === 'sira' || mode === 'surah' || mode === 'listen' || longOptions;
+                const single = cfg.single || longOptions;
                 return (
                   <Pressable key={i} onPress={() => choose(o)} disabled={answered} accessibilityRole="button"
                     style={({ pressed }) => [styles.opt, single ? styles.optSingle : styles.optHalf, { backgroundColor: colors.card },
@@ -254,32 +226,11 @@ export default function Quiz() {
                     <Txt kind="subheadline" color="labelSecondary">{current.ex.tl} — «{current.ex.tr}»</Txt>
                   </Example>
                 </>)}
-                {mode === 'names' && (<>
-                  <Txt kind="headline">{current.ru} · {current.lat}</Txt>
-                  <Txt kind="subheadline" color="labelSecondary">{current.variants}</Txt>
-                  <Txt kind="callout">{current.info}</Txt>
-                  {current.ex && (
-                    <Example label="Из Корана">
-                      <Ar kind="arText">{current.ex}</Ar>
-                      <Txt kind="subheadline" color="labelSecondary">{current.exl}</Txt>
-                      <Txt kind="callout">{current.ext}</Txt>
-                      <Txt kind="footnote" color="labelSecondary">{quranRef(current)}</Txt>
-                      {current.exnote && <Txt kind="footnote" color="labelTertiary">{current.exnote}</Txt>}
-                    </Example>
-                  )}
-                </>)}
                 {(mode === 'missing' || mode === 'harakat') && (<>
                   <Ar kind="arText" style={{ textAlign: 'left' }}>{current.ar}</Ar>
                   <Txt kind="subheadline" color="labelSecondary">{current.ru} — {current.tr}</Txt>
                   {mode === 'missing' && <Txt kind="callout">Пропущена буква <Text style={{ fontFamily: fontArabic, fontSize: 24, color: colors.arabic }}>{current.letter}</Text>{current.letter === 'ة' ? ' — та-марбута, пишется только в конце слова' : 'دذرزوا'.includes(current.letter) ? ' — после неё буквы не соединяются' : ''}.</Txt>}
                 </>)}
-                {mode === 'listen' && (
-                  <Example>
-                    <Ar kind="arAyah">{current.ar}</Ar>
-                    <Txt kind="subheadline" color="labelSecondary">{current.tl}</Txt>
-                    <Txt kind="footnote" color="labelSecondary">Коран, {ayahRefLabel(current.ref)} · чтец Мишари аль-Афаси</Txt>
-                  </Example>
-                )}
                 {mode === 'numbers' && (<>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
                     <Ar kind="arInline" style={{ fontSize: 28, lineHeight: 40 }}>{current.kind === 'word' ? current.ar : current.word}</Ar>
@@ -288,23 +239,6 @@ export default function Quiz() {
                   </View>
                   <Txt kind="subheadline" color="labelSecondary">{current.tl}</Txt>
                   <Txt kind="callout">{numNote(current)}</Txt>
-                </>)}
-                {mode === 'sira' && (<><Txt kind="headline">Правильный ответ: {current.a[0]}</Txt>{current.info && <Txt kind="callout">{current.info}</Txt>}</>)}
-                {mode === 'surah' && (<>
-                  <Ar kind="arText" style={{ textAlign: 'left' }}>{current.ar}</Ar>
-                  <Txt kind="subheadline" color="labelSecondary">{current.lb}</Txt>
-                  <Txt kind="callout">{current.t} сура · {current.ay} {ayatWord(current.ay)}. {current.hint}</Txt>
-                </>)}
-                {mode === 'quran' && (<>
-                  <Txt kind="headline">{current.ar} · {current.ru}</Txt>
-                  <Txt kind="subheadline" color="labelSecondary">{current.tr}</Txt>
-                  {current.note && <Txt kind="callout">{current.note}</Txt>}
-                  <Example label="Пример из Корана">
-                    <Ar kind="arText">{current.ex}</Ar>
-                    <Txt kind="subheadline" color="labelSecondary">{current.exl}</Txt>
-                    <Txt kind="callout">{current.ext}</Txt>
-                    <Txt kind="footnote" color="labelSecondary">{quranRef(current)}</Txt>
-                  </Example>
                 </>)}
               </Card>
             )}
@@ -357,8 +291,6 @@ function Stat({ n, label, hot }: { n: string; label: string; hot?: boolean }) {
 
 const styles = StyleSheet.create({
   qcard: { alignItems: 'center', gap: 10, paddingVertical: SPACE[24], minHeight: 150, justifyContent: 'center' },
-  bigNum: { fontSize: 72, lineHeight: 80, fontWeight: '700', fontVariant: ['tabular-nums'] },
-  playBig: { width: 88, height: 88, borderRadius: 44, alignItems: 'center', justifyContent: 'center' },
   options: { gap: 10 },
   opt: { minHeight: 56, borderRadius: RADIUS.option, paddingHorizontal: 16, paddingVertical: 12, flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 2, borderColor: 'transparent' },
   optHalf: { width: '48.5%' },

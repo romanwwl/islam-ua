@@ -39,7 +39,7 @@ export default function Appearance() {
               );
             })}
           </Card>
-          <Txt kind="footnote" color="labelSecondary" style={{ paddingHorizontal: SPACE[16], paddingTop: 6 }}>Стиль меняет компоновку: отсчёт, намазы, карточки, таб-бар, шрифт, Учёбу. Цвета — отдельно, в теме.</Txt>
+          <Txt kind="footnote" color="labelSecondary" style={{ paddingHorizontal: SPACE[16], paddingTop: 6 }}>Стиль меняет компоновку: карточки, таб-бар, шрифт, Учёбу. Цвета — отдельно, в теме.</Txt>
         </View>
 
         <View>
@@ -73,7 +73,7 @@ export default function Appearance() {
             <Toggle value={s.pattern} onChange={t.setPattern} label="Узор на фоне" />
           </View>
           <View style={[styles.row, { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.colors.separator }]}>
-            <View style={{ flexShrink: 1 }}><Txt>Ночью — Полночь</Txt><Txt kind="subheadline" color="labelSecondary">После Иша переключать на тёмную тему</Txt></View>
+            <View style={{ flexShrink: 1 }}><Txt>Ночью — Полночь</Txt><Txt kind="subheadline" color="labelSecondary">С 21:00 до 6:00 переключать на тёмную тему</Txt></View>
             <Toggle value={s.nightMidnight} onChange={t.setNightMidnight} label="Ночью переключать на тему Полночь" />
           </View>
         </Card>
