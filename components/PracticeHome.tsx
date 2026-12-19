@@ -2,7 +2,7 @@ import React, { useCallback, useState } from 'react';
 import { AppState, Image, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaInsetsContext, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../theme/ThemeProvider';
 import { MODE_KEYS, MODES, pendingSession, statsOf, type ModeKey } from '../lib/quiz';
 import { dueAcross, getName, onProgress, streakDays } from '../lib/progress';
@@ -12,12 +12,20 @@ import { hapticTap } from '../lib/haptics';
 import { TAB_BAR_SPACE } from './TabBar';
 import { Ar, Tap, Txt } from './ui';
 import { Icon } from './Icons';
+import { PictureEntry } from './PictureEntry';
 import { Flame, LayoutIcon, PracticeArt } from './PracticeArt';
 
 // Retain the original layout picker while the two designs are being compared.
 const ClassicLearn = require('../app/(tabs)/index.tsx').default as React.ComponentType;
 export default function LearnTab() {
-  return useTheme().style.id === 'focus' ? <PracticeHome/> : <ClassicLearn/>;
+  const insets = useSafeAreaInsets();
+  if (useTheme().style.id === 'focus') return <PracticeHome/>;
+  return (<>
+    <View style={{ paddingHorizontal: 16, paddingTop: insets.top + 10, marginBottom: 8 }}><PictureEntry/></View>
+    <SafeAreaInsetsContext.Provider value={{ ...insets, top: 0 }}>
+      <View style={{ flex: 1, overflow: 'hidden' }}><ClassicLearn/></View>
+    </SafeAreaInsetsContext.Provider>
+  </>);
 }
 
 const lessons: Record<ModeKey, [string, string, string]> = {
@@ -103,6 +111,7 @@ function PracticeHome() {
           <LayoutIcon rows={!list} color={colors.labelSecondary}/>
         </Tap>}
       </View>
+      <PictureEntry/>
       <View style={styles.grid}>
         {MODE_KEYS.map(mode => {
           const [glyph, bg, fg] = lessons[mode] ?? [MODES[mode].glyph, '#dee6ff', '#2649dc'];
