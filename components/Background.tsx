@@ -7,7 +7,7 @@ import { useTheme } from '../theme/ThemeProvider';
 import type { ThemeId } from '../theme/tokens';
 
 type PatternKind = 'octagram' | 'lattice' | 'carpet' | 'glow' | 'none';
-const KIND: Record<ThemeId, PatternKind> = { sapphire: 'glow', midnight: 'octagram', emerald: 'lattice', maroon: 'carpet', parchment: 'octagram', sand: 'none', deepwater: 'lattice', slate: 'none', denim: 'glow', dusk: 'octagram', steel: 'carpet', morning: 'none' };
+const KIND: Record<ThemeId, PatternKind> = { sapphire: 'glow', midnight: 'octagram', emerald: 'lattice', maroon: 'carpet', sand: 'none', slate: 'none', dusk: 'octagram' };
 
 export function Background({ children }: { children?: React.ReactNode }) {
   const { id, colors, pattern, isDark } = useTheme();

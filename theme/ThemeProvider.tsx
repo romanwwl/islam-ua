@@ -1,9 +1,16 @@
 /* Тема приложения: палитры и стили, выбор пользователя в Профиле.
    useTheme() отдаёт цвета, шрифты и флаги; всё рисуется через них. */
-import React, { createContext, useContext, useMemo } from 'react';
+import React, { createContext, useContext, useEffect, useMemo } from 'react';
 import { COLORS, FONTS, THEME_IDS, THEME_NAMES, type Colors, type ThemeId } from './tokens';
-import { useThemeSettings, themeStore, type ArabicFont } from '../lib/settings';
+import { DEFAULT_THEME, useThemeSettings, themeStore, type ArabicFont } from '../lib/settings';
 import { styleById, scaleRadius, uiFont, type Style, type StyleId, type FontKind } from './styles';
+
+// Сохраняем исходные идентификаторы стилей 1, 4 и 11 для уже установленных версий.
+export const LAYOUTS: Style[] = [
+  { ...styleById('focus'), font: 'manrope', tabbar: 'pill', desc: 'Микс дня и упражнения сеткой или списком' },
+  { ...styleById('tiles'), desc: 'Цветные плитки и шрифт Nunito' },
+  { ...styleById('dial'), desc: 'Тонкие рамки и навигация по значкам' },
+];
 
 export type Theme = {
   id: ThemeId;
@@ -25,19 +32,23 @@ export type Theme = {
   nightMidnight: boolean;
 };
 
-export const LIGHT_THEMES: ThemeId[] = ['sapphire', 'parchment', 'sand', 'morning'];
+export const LIGHT_THEMES: ThemeId[] = ['sapphire', 'sand'];
 export const isDarkTheme = (id: ThemeId) => !LIGHT_THEMES.includes(id);
 
 const Ctx = createContext<Theme | null>(null);
 
 export function ThemeProvider({ children, night = false }: { children: React.ReactNode; night?: boolean }) {
   const s = useThemeSettings();
+  const style = LAYOUTS.find(item => item.id === s.style) ?? LAYOUTS[0];
+  const theme = THEME_IDS.includes(s.theme) ? s.theme : DEFAULT_THEME.theme;
+
+  // Сначала выбираем безопасные значения для отрисовки, затем обновляем сохранённые настройки.
+  useEffect(() => {
+    if (s.style !== style.id || s.theme !== theme) themeStore.set({ style: style.id, theme });
+  }, [s.style, s.theme, style.id, theme]);
+
   const value = useMemo<Theme>(() => {
-    const id: ThemeId = s.nightMidnight && night && (s.theme === 'sapphire' || isDarkTheme(s.theme)) ? 'midnight' : s.theme;
-    const base = styleById(s.style);
-    const style: Style = base.id === 'focus'
-      ? { ...base, font: 'manrope', tabbar: 'pill' }
-      : base;
+    const id: ThemeId = s.nightMidnight && night && (theme === 'sapphire' || isDarkTheme(theme)) ? 'midnight' : theme;
     return {
       id, name: THEME_NAMES[id], colors: COLORS[id], isDark: isDarkTheme(id), pattern: s.pattern,
       style, r: v => scaleRadius(style.radius, v), ui: w => uiFont(style.font as FontKind, w),
@@ -51,7 +62,7 @@ export function ThemeProvider({ children, night = false }: { children: React.Rea
       setNightMidnight: on => themeStore.set({ nightMidnight: on }),
       setArabicFont: f => themeStore.set({ arabicFont: f }),
     };
-  }, [s, night]);
+  }, [s, night, style, theme]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 
