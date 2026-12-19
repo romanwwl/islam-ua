@@ -4,6 +4,9 @@ import { Text, View, Pressable, StyleSheet, type TextProps, type ViewProps, type
 import Animated, { useSharedValue, useAnimatedStyle, withSpring } from 'react-native-reanimated';
 import { useTheme } from '../theme/ThemeProvider';
 import { TYPE, SPACE, RADIUS, FONTS } from '../theme/tokens';
+import LETTER_METRICS from '../data/letter-metrics.json';
+
+const LETTER_OFFSETS: Record<string, Record<string, number>> = LETTER_METRICS;
 
 type TypeKey = keyof typeof TYPE;
 
@@ -30,8 +33,23 @@ export function Ar({ kind = 'arText', color = 'arabic', bold = false, style, chi
   const { colors, fontArabic, fontArabicBold } = useTheme();
   const t = TYPE[kind] as { fontSize: number; lineHeight: number };
   const c = (colors as Record<string, string>)[color] ?? color;
+  const family = bold ? fontArabicBold : fontArabic;
+  // A fixed lineHeight clips the tall stems/dots of bundled Arabic fonts on iOS.
+  // For the large quiz letter, keep the font's natural line box and center its
+  // visible ink in a stable frame, independently of the glyph's baseline.
+  const offset = kind === 'arLetter' && typeof children === 'string' ? LETTER_OFFSETS[family]?.[children] : undefined;
+  if (offset !== undefined) {
+    const flat = StyleSheet.flatten(style) as TextStyle | undefined;
+    const size = typeof flat?.fontSize === 'number' ? flat.fontSize : t.fontSize;
+    return (
+      <View style={{ height: Math.ceil(size * 1.4), alignItems: 'center', justifyContent: 'center', overflow: 'visible' }}>
+        <Text {...rest} allowFontScaling={false} style={[{ fontFamily: family, fontSize: size, color: c, writingDirection: 'rtl', textAlign: 'center' }, style,
+          { lineHeight: undefined, flexShrink: 0, transform: [{ translateY: offset * size }] }]}>{children}</Text>
+      </View>
+    );
+  }
   return (
-    <Text {...rest} style={[{ fontFamily: bold ? fontArabicBold : fontArabic, fontSize: t.fontSize, lineHeight: t.lineHeight, color: c, writingDirection: 'rtl', textAlign: 'right' }, style]}>{children}</Text>
+    <Text {...rest} style={[{ fontFamily: family, fontSize: t.fontSize, lineHeight: t.lineHeight, color: c, writingDirection: 'rtl', textAlign: 'right' }, style]}>{children}</Text>
   );
 }
 
