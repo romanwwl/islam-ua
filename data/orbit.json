@@ -1,0 +1,98 @@
+{
+  "furniture": { "en": "Furniture", "ru": "Мебель", "words": [
+    {"ar": "أَرِيكَة", "latin": "arīka", "cyrillic": "ариика", "en": "sofa", "ru": "диван"},
+    {"ar": "سَرِير", "latin": "sarīr", "cyrillic": "сариир", "en": "bed", "ru": "кровать"},
+    {"ar": "كُرْسِيّ", "latin": "kursiyy", "cyrillic": "курсийй", "en": "chair", "ru": "стул"},
+    {"ar": "طَاوِلَة", "latin": "ṭāwila", "cyrillic": "таауила", "en": "table", "ru": "стол"},
+    {"ar": "خِزَانَة", "latin": "khizāna", "cyrillic": "хизаана", "en": "wardrobe", "ru": "шкаф"},
+    {"ar": "رَفُّ الْكُتُب", "latin": "raffu l-kutub", "cyrillic": "раффу ль-кутуб", "en": "bookshelf", "ru": "книжная полка"}
+  ] },
+  "animals": { "en": "Animals", "ru": "Животные", "words": [
+    {"ar": "قِطّ", "latin": "qiṭṭ", "cyrillic": "қитт", "en": "cat", "ru": "кот"},
+    {"ar": "كَلْب", "latin": "kalb", "cyrillic": "кальб", "en": "dog", "ru": "собака"},
+    {"ar": "حِصَان", "latin": "ḥiṣān", "cyrillic": "хисаан", "en": "horse", "ru": "лошадь"},
+    {"ar": "جَمَل", "latin": "jamal", "cyrillic": "джамаль", "en": "camel", "ru": "верблюд"},
+    {"ar": "أَسَد", "latin": "asad", "cyrillic": "асад", "en": "lion", "ru": "лев"},
+    {"ar": "بَقَرَة", "latin": "baqara", "cyrillic": "бақара", "en": "cow", "ru": "корова"}
+  ] },
+  "fruit": { "en": "Fruit", "ru": "Фрукты", "words": [
+    {"ar": "تُفَّاحَة", "latin": "tuffāḥa", "cyrillic": "туффааха", "en": "apple", "ru": "яблоко"},
+    {"ar": "مَوْزَة", "latin": "mawza", "cyrillic": "мауза", "en": "banana", "ru": "банан"},
+    {"ar": "بُرْتُقَالَة", "latin": "burtuqāla", "cyrillic": "буртуқаала", "en": "orange", "ru": "апельсин"},
+    {"ar": "عِنَب", "latin": "ʿinab", "cyrillic": "‘инаб", "en": "grapes", "ru": "виноград"},
+    {"ar": "تِين", "latin": "tīn", "cyrillic": "тиин", "en": "figs", "ru": "инжир"},
+    {"ar": "لَيْمُونَة", "latin": "laymūna", "cyrillic": "лаймууна", "en": "lemon", "ru": "лимон"}
+  ] },
+  "colors": { "en": "Colors", "ru": "Цвета", "words": [
+    {"ar": "أَحْمَر", "latin": "aḥmar", "cyrillic": "ахмар", "en": "red", "ru": "красный"},
+    {"ar": "أَزْرَق", "latin": "azraq", "cyrillic": "азрақ", "en": "blue", "ru": "синий"},
+    {"ar": "أَخْضَر", "latin": "akhḍar", "cyrillic": "ахдар", "en": "green", "ru": "зелёный"},
+    {"ar": "أَصْفَر", "latin": "aṣfar", "cyrillic": "асфар", "en": "yellow", "ru": "жёлтый"},
+    {"ar": "أَبْيَض", "latin": "abyaḍ", "cyrillic": "абйад", "en": "white", "ru": "белый"},
+    {"ar": "أَسْوَد", "latin": "aswad", "cyrillic": "асуад", "en": "black", "ru": "чёрный"}
+  ] },
+  "family": { "en": "Family", "ru": "Семья", "words": [
+    {"ar": "أَب", "latin": "ab", "cyrillic": "аб", "en": "father", "ru": "отец"},
+    {"ar": "أُمّ", "latin": "umm", "cyrillic": "умм", "en": "mother", "ru": "мать"},
+    {"ar": "اِبْن", "latin": "ibn", "cyrillic": "ибн", "en": "son", "ru": "сын"},
+    {"ar": "بِنْت", "latin": "bint", "cyrillic": "бинт", "en": "daughter", "ru": "дочь"},
+    {"ar": "أُخْت", "latin": "ukht", "cyrillic": "ухт", "en": "sister", "ru": "сестра"},
+    {"ar": "جَدّ", "latin": "jadd", "cyrillic": "джадд", "en": "grandfather", "ru": "дедушка"}
+  ] },
+  "body": { "en": "Body", "ru": "Тело", "words": [
+    {"ar": "رَأْس", "latin": "raʾs", "cyrillic": "ра’с", "en": "head", "ru": "голова"},
+    {"ar": "عَيْن", "latin": "ʿayn", "cyrillic": "‘айн", "en": "eye", "ru": "глаз"},
+    {"ar": "أُذُن", "latin": "udhun", "cyrillic": "уз̃ун", "en": "ear", "ru": "ухо"},
+    {"ar": "أَنْف", "latin": "anf", "cyrillic": "анф", "en": "nose", "ru": "нос"},
+    {"ar": "فَم", "latin": "fam", "cyrillic": "фам", "en": "mouth", "ru": "рот"},
+    {"ar": "قَدَم", "latin": "qadam", "cyrillic": "қадам", "en": "foot", "ru": "стопа"}
+  ] },
+  "numbers": { "en": "Numbers", "ru": "Числа", "words": [
+    {"ar": "وَاحِد", "latin": "wāḥid", "cyrillic": "уаахид", "en": "one", "ru": "один"},
+    {"ar": "اِثْنَان", "latin": "ithnān", "cyrillic": "ис̃наан", "en": "two", "ru": "два"},
+    {"ar": "ثَلَاثَة", "latin": "thalātha", "cyrillic": "с̃алаас̃а", "en": "three", "ru": "три"},
+    {"ar": "أَرْبَعَة", "latin": "arbaʿa", "cyrillic": "арба‘а", "en": "four", "ru": "четыре"},
+    {"ar": "خَمْسَة", "latin": "khamsa", "cyrillic": "хамса", "en": "five", "ru": "пять"},
+    {"ar": "سِتَّة", "latin": "sitta", "cyrillic": "ситта", "en": "six", "ru": "шесть"}
+  ] },
+  "clothes": { "en": "Clothing", "ru": "Одежда", "words": [
+    {"ar": "قَمِيص", "latin": "qamīṣ", "cyrillic": "қамиис", "en": "shirt", "ru": "рубашка"},
+    {"ar": "فُسْتَان", "latin": "fustān", "cyrillic": "фустаан", "en": "dress", "ru": "платье"},
+    {"ar": "مِعْطَف", "latin": "miʿṭaf", "cyrillic": "ми‘таф", "en": "coat", "ru": "пальто"},
+    {"ar": "بَنْطَلُون", "latin": "banṭalūn", "cyrillic": "банталуун", "en": "trousers", "ru": "брюки"},
+    {"ar": "جَوْرَب", "latin": "jawrab", "cyrillic": "джаураб", "en": "sock", "ru": "носок"},
+    {"ar": "تَنُّورَة", "latin": "tannūra", "cyrillic": "таннуура", "en": "skirt", "ru": "юбка"}
+  ] },
+  "time": { "en": "Time", "ru": "Время", "words": [
+    {"ar": "صَبَاح", "latin": "ṣabāḥ", "cyrillic": "сабаах", "en": "morning", "ru": "утро"},
+    {"ar": "مَسَاء", "latin": "masāʾ", "cyrillic": "масаа’", "en": "evening", "ru": "вечер"},
+    {"ar": "أُسْبُوع", "latin": "usbūʿ", "cyrillic": "усбуу‘", "en": "week", "ru": "неделя"},
+    {"ar": "شَهْر", "latin": "shahr", "cyrillic": "шахр", "en": "month", "ru": "месяц"},
+    {"ar": "سَنَة", "latin": "sana", "cyrillic": "сана", "en": "year", "ru": "год"},
+    {"ar": "دَقِيقَة", "latin": "daqīqa", "cyrillic": "дақииқа", "en": "minute", "ru": "минута"}
+  ] },
+  "places": { "en": "Places", "ru": "Места", "words": [
+    {"ar": "مَدِينَة", "latin": "madīna", "cyrillic": "мадиина", "en": "city", "ru": "город"},
+    {"ar": "قَرْيَة", "latin": "qarya", "cyrillic": "қарйа", "en": "village", "ru": "деревня"},
+    {"ar": "سُوق", "latin": "sūq", "cyrillic": "сууқ", "en": "market", "ru": "рынок"},
+    {"ar": "مَدْرَسَة", "latin": "madrasa", "cyrillic": "мадраса", "en": "school", "ru": "школа"},
+    {"ar": "مُسْتَشْفَى", "latin": "mustashfā", "cyrillic": "мусташфаа", "en": "hospital", "ru": "больница"},
+    {"ar": "مَطْعَم", "latin": "maṭʿam", "cyrillic": "мат‘ам", "en": "restaurant", "ru": "ресторан"}
+  ] },
+  "weather": { "en": "Weather", "ru": "Погода", "words": [
+    {"ar": "مَطَر", "latin": "maṭar", "cyrillic": "матар", "en": "rain", "ru": "дождь"},
+    {"ar": "ثَلْج", "latin": "thalj", "cyrillic": "с̃альдж", "en": "snow", "ru": "снег"},
+    {"ar": "رِيح", "latin": "rīḥ", "cyrillic": "риих", "en": "wind", "ru": "ветер"},
+    {"ar": "ضَبَاب", "latin": "ḍabāb", "cyrillic": "дабааб", "en": "fog", "ru": "туман"},
+    {"ar": "عَاصِفَة", "latin": "ʿāṣifa", "cyrillic": "‘аасифа", "en": "storm", "ru": "буря"},
+    {"ar": "بَرْق", "latin": "barq", "cyrillic": "барқ", "en": "lightning", "ru": "молния"}
+  ] },
+  "transport": { "en": "Transport", "ru": "Транспорт", "words": [
+    {"ar": "سَيَّارَة", "latin": "sayyāra", "cyrillic": "саййаара", "en": "car", "ru": "машина"},
+    {"ar": "حَافِلَة", "latin": "ḥāfila", "cyrillic": "хаафила", "en": "bus", "ru": "автобус"},
+    {"ar": "قِطَار", "latin": "qiṭār", "cyrillic": "қитаар", "en": "train", "ru": "поезд"},
+    {"ar": "طَائِرَة", "latin": "ṭāʾira", "cyrillic": "таа’ира", "en": "plane", "ru": "самолёт"},
+    {"ar": "دَرَّاجَة", "latin": "darrāja", "cyrillic": "даррааджа", "en": "bicycle", "ru": "велосипед"},
+    {"ar": "سَفِينَة", "latin": "safīna", "cyrillic": "сафиина", "en": "ship", "ru": "корабль"}
+  ] }
+}
