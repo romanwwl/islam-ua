@@ -12,6 +12,7 @@ import { hapticTap } from '../lib/haptics';
 import { TAB_BAR_SPACE } from './TabBar';
 import { Ar, Tap, Txt } from './ui';
 import { Icon } from './Icons';
+import { SymbolMark } from './OrbitArt';
 import { PictureEntry } from './PictureEntry';
 import { Flame, LayoutIcon, PracticeArt } from './PracticeArt';
 
@@ -21,11 +22,33 @@ export default function LearnTab() {
   const insets = useSafeAreaInsets();
   if (useTheme().style.id === 'focus') return <PracticeHome/>;
   return (<>
-    <View style={{ paddingHorizontal: 16, paddingTop: insets.top + 10, marginBottom: 8 }}><PictureEntry/></View>
+    <View style={{ paddingHorizontal: 16, paddingTop: insets.top + 10, marginBottom: 8 }}><GameEntries compact/></View>
     <SafeAreaInsetsContext.Provider value={{ ...insets, top: 0 }}>
       <View style={{ flex: 1, overflow: 'hidden' }}><ClassicLearn/></View>
     </SafeAreaInsetsContext.Provider>
   </>);
+}
+
+function GameEntries({ compact }: {compact?: boolean}) {
+  const router = useRouter();
+  return <View style={{gap: 9}}>
+    <PictureEntry/>
+    <Tap accessibilityRole="button" accessibilityLabel="Орбита слов. Категории за 60 секунд"
+      onPress={() => { hapticTap(); router.push('/orbit'); }}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 18,
+        minHeight: compact ? 54 : 78, borderRadius: 22, backgroundColor: '#101855', overflow: 'hidden' }}>
+      <Image accessible={false} source={require('../assets/orbit.jpg')} resizeMode="stretch"
+        style={{position:'absolute', left:0, bottom:'-30%', width:'100%', aspectRatio:1, opacity:.64}}/>
+      <View style={{width: compact ? 34 : 52, alignItems: 'center'}}>
+        <SymbolMark name="star" color="#FFDA87" size={compact ? 22 : 32}/>
+      </View>
+      <View style={{flex: 1, gap: 2}}>
+        <Txt color="#FFFFFF" style={styles.bold}>Орбита слов</Txt>
+        {!compact && <Txt kind="footnote" color="#CEDAFF">Категории · 60 секунд</Txt>}
+      </View>
+      <Icon name="chevronRight" size={18} color="#FFF"/>
+    </Tap>
+  </View>;
 }
 
 const lessons: Record<ModeKey, [string, string, string]> = {
@@ -111,7 +134,7 @@ function PracticeHome() {
           <LayoutIcon rows={!list} color={colors.labelSecondary}/>
         </Tap>}
       </View>
-      <PictureEntry/>
+      <GameEntries/>
       <View style={styles.grid}>
         {MODE_KEYS.map(mode => {
           const [glyph, bg, fg] = lessons[mode] ?? [MODES[mode].glyph, '#dee6ff', '#2649dc'];

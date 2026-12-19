@@ -137,6 +137,7 @@ export function setName(n: string) { data.name = (n || '').trim().slice(0, 30); 
 export function resetProgress() {
   removeItem('islamua_mix_v1');
   removeItem('islamua_pictures_v1');
+  removeItem('islamua_orbit_best');
   removeItem('islamua_sessions');
   data = empty();
   persist();
