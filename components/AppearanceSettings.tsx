@@ -1,120 +1,172 @@
 import React from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { Alert, Platform, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Redirect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useThemeSettings } from '../lib/settings';
 import { hapticTap } from '../lib/haptics';
+import { resetProgress } from '../lib/progress';
 import { COLORS, LAYOUTS, THEME_IDS, THEME_NAMES, useTheme } from '../theme/ThemeProvider';
 import { FONTS } from '../theme/tokens';
 import { Icon } from './Icons';
-import { ScreenTop } from './ScreenTop';
+import { TAB_BAR_SPACE } from './TabBar';
 import { Toggle } from './Toggle';
-import { Ar, Card, SectionHeader, Tap, Txt } from './ui';
+import { Ar, Button, Card, Row, SectionHeader, Tap, Txt } from './ui';
+
+// Старые ссылки ведут прямо на вкладку с настройками.
+export function AppearanceRedirect() {
+  return <Redirect href="/profile" />;
+}
 
 const fonts = [
   ['scheherazade', 'Scheherazade', FONTS.arabic],
   ['amiri', 'Amiri', FONTS.amiri],
 ] as const;
 
-type ChoiceProps = {
-  label: string;
-  selected: boolean;
-  onSelect: () => void;
-  children?: React.ReactNode;
-};
-
-function Choice({ label, selected, onSelect, children }: ChoiceProps) {
-  const { colors } = useTheme();
-  return (
-    <Tap accessibilityRole="radio" accessibilityLabel={label} aria-checked={selected}
-      onPress={() => { hapticTap(); onSelect(); }} style={styles.row}>
-      <View style={styles.title}>
-        <Txt style={{ fontWeight: selected ? '800' : '600' }}>{label}</Txt>
-        {children}
-      </View>
-      {selected && <Icon name="checkmark" color={colors.accent} size={21} />}
-    </Tap>
-  );
+function confirmReset() {
+  Alert.alert('Сбросить прогресс?', 'Все ответы и выученные слова будут удалены. Это нельзя отменить.', [
+    { text: 'Отмена', style: 'cancel' },
+    { text: 'Сбросить', style: 'destructive', onPress: resetProgress },
+  ]);
 }
 
-export default function AppearanceSettings() {
-  const router = useRouter();
-  const { bottom } = useSafeAreaInsets();
-  const t = useTheme();
-  const settings = useThemeSettings();
+function LayoutPreview({ id }: { id: string }) {
+  const { colors } = useTheme();
   return (
-    <View style={{ flex: 1 }}>
-      <ScreenTop title="Оформление" onClose={() => router.canGoBack() ? router.back() : router.replace('/')} />
-      <ScrollView contentContainerStyle={[styles.body, { paddingBottom: bottom + 32 }]}>
-        <View>
-          <SectionHeader>Стиль</SectionHeader>
-          <Card style={styles.group}>
-            {LAYOUTS.map(layout => (
-              <Choice key={layout.id} label={layout.name} selected={layout.id === t.style.id} onSelect={() => t.setStyle(layout.id)}>
-                <Txt kind="footnote" color="labelSecondary">{layout.desc}</Txt>
-              </Choice>
-            ))}
-          </Card>
-        </View>
-        <View>
-          <SectionHeader>Тема</SectionHeader>
-          <View style={styles.grid}>
-            {THEME_IDS.map(id => {
-              const c = COLORS[id];
-              const selected = settings.theme === id;
-              return (
-                <Tap key={id} accessibilityRole="radio" accessibilityLabel={THEME_NAMES[id]}
-                  aria-checked={selected} onPress={() => { hapticTap(); t.setTheme(id); }}
-                  style={[styles.swatch, { backgroundColor: c.bg, borderColor: selected ? t.colors.accent : t.colors.separator }]}>
-                  <View style={[styles.sample, { backgroundColor: c.card }]}>
-                    <View style={[styles.line, { backgroundColor: c.accent, width: '52%' }]} />
-                    <View style={[styles.line, { backgroundColor: c.labelSecondary, width: '80%' }]} />
-                  </View>
-                  <View style={styles.caption}>
-                    <Txt kind="subheadline" color={c.label} style={{ flex: 1, fontWeight: '700' }}>{THEME_NAMES[id]}</Txt>
-                    {selected && <Icon name="checkmark" color={c.accent} size={18} />}
-                  </View>
-                </Tap>
-              );
-            })}
-          </View>
-        </View>
-        <Card style={styles.group}>
-          <View style={styles.row}>
-            <Txt style={styles.title}>Узор на фоне</Txt>
-            <Toggle value={t.pattern} onChange={t.setPattern} label="Узор на фоне" />
-          </View>
-          <View style={styles.row}>
-            <View style={styles.title}>
-              <Txt>Ночью — Полночь</Txt>
-              <Txt kind="footnote" color="labelSecondary">С 21:00 до 6:00</Txt>
-            </View>
-            <Toggle value={t.nightMidnight} onChange={t.setNightMidnight} label="Ночью переключать на тему Полночь" />
-          </View>
-        </Card>
-        <View>
-          <SectionHeader>Арабский шрифт</SectionHeader>
-          <Card style={styles.group}>
-            {fonts.map(([key, label, family]) => (
-              <Choice key={key} label={label} selected={key === t.arabicFont} onSelect={() => t.setArabicFont(key)}>
-                <Ar style={{ fontFamily: family, fontSize: 26, lineHeight: 40, textAlign: 'left' }}>اللُّغَةُ الْعَرَبِيَّةُ</Ar>
-              </Choice>
-            ))}
-          </Card>
-        </View>
-      </ScrollView>
+    <View style={styles.preview} accessible={false}>
+      {id === 'focus' && <View style={styles.banner} />}
+      <View style={styles.tiles}>
+        {['#5687FA', '#F4AB51', '#26B699', '#9E76EF'].map(color => (
+          <View key={color} style={[styles.tile, { height: id === 'focus' ? 8 : 13,
+            backgroundColor: id === 'focus' ? colors.fillStrong : color }]} />
+        ))}
+      </View>
+      {id === 'dial' ? <View style={styles.dots}>
+        <View style={[styles.dot, { backgroundColor: colors.accent }]} />
+        <View style={[styles.dot, { backgroundColor: colors.labelSecondary }]} />
+      </View> : <View style={[styles.pill, { backgroundColor: colors.fillStrong }]}>
+        <View style={[styles.pillFill, { backgroundColor: colors.accent }]} />
+      </View>}
     </View>
   );
 }
 
+export default function AppearanceSettings() {
+  const { top, bottom } = useSafeAreaInsets();
+  const { width, fontScale } = useWindowDimensions();
+  const t = useTheme();
+  const settings = useThemeSettings();
+  const backgroundLabel = t.id === 'sapphire' ? 'Свечение фона' : 'Узор на фоне';
+  const wideText = width / fontScale < 315;
+  const choice = (selected: boolean) => ({
+    backgroundColor: t.colors.card, borderColor: selected ? t.colors.accent : t.colors.separator,
+  });
+  return (
+    <ScrollView contentContainerStyle={[styles.body, { paddingTop: top + 12, paddingBottom: bottom + TAB_BAR_SPACE }]}>
+      <Txt style={styles.heading} accessibilityRole="header">Оформление</Txt>
+      <View>
+        <SectionHeader>Стиль</SectionHeader>
+        <View style={[styles.grid, wideText && styles.stack]}>
+          {LAYOUTS.map(layout => {
+            const selected = layout.id === t.style.id;
+            return (
+              <Tap key={layout.id} accessibilityRole="radio" accessibilityLabel={layout.name} aria-checked={selected}
+                onPress={() => { hapticTap(); t.setStyle(layout.id); }}
+                style={[styles.option, choice(selected), wideText && styles.horizontal]}>
+                <LayoutPreview id={layout.id} />
+                <Txt kind="footnote" style={styles.name}>{layout.name}</Txt>
+              </Tap>
+            );
+          })}
+        </View>
+      </View>
+      <View>
+        <SectionHeader>Тема</SectionHeader>
+        <View style={styles.swatches}>
+          {THEME_IDS.map(id => {
+            const c = COLORS[id];
+            const selected = settings.theme === id;
+            return (
+              <Tap key={id} accessibilityRole="radio" accessibilityLabel={THEME_NAMES[id]}
+                aria-checked={selected} onPress={() => { hapticTap(); t.setTheme(id); }}
+                style={[styles.swatch, { width: wideText ? '100%' : '48.7%', backgroundColor: c.bg,
+                  borderColor: selected ? t.colors.accent : t.colors.separator }]}>
+                <View style={[styles.badge, { backgroundColor: c.accent }]}>
+                  {selected && <Icon name="checkmark" color={c.onAccent} size={17} strokeWidth={3} />}
+                </View>
+                <Txt kind="subheadline" color={c.label} style={styles.name}>{THEME_NAMES[id]}</Txt>
+              </Tap>
+            );
+          })}
+        </View>
+      </View>
+      <View>
+        <SectionHeader>Арабский шрифт</SectionHeader>
+        <View style={[styles.grid, wideText && styles.stack]}>
+          {fonts.map(([key, label, family]) => (
+            <Tap key={key} accessibilityRole="radio" accessibilityLabel={label} aria-checked={key === t.arabicFont}
+              onPress={() => { hapticTap(); t.setArabicFont(key); }} style={[styles.option, choice(key === t.arabicFont), wideText && styles.horizontal]}>
+              <Ar style={{ fontFamily: family, fontSize: 26, lineHeight: 38, textAlign: 'center' }}>العَرَبِيَّة</Ar>
+              <Txt kind="footnote" style={styles.name}>{label}</Txt>
+            </Tap>
+          ))}
+        </View>
+      </View>
+      <Card style={{ paddingVertical: 4 }}>
+        <View style={styles.row}>
+          <Txt style={{ flex: 1 }}>{backgroundLabel}</Txt>
+          <Toggle value={t.pattern} onChange={t.setPattern} label={backgroundLabel} />
+        </View>
+        <View style={[styles.row, { borderTopWidth: StyleSheet.hairlineWidth, borderColor: t.colors.separator }]}>
+          <View style={{ flex: 1 }}>
+            <Txt>Ночью — Полночь</Txt>
+            <Txt kind="footnote" color="labelSecondary">С 21:00 до 6:00</Txt>
+          </View>
+          <Toggle value={t.nightMidnight} onChange={t.setNightMidnight} label="Ночью переключать на тему Полночь" />
+        </View>
+      </Card>
+      {/* Аккаунт и справка */}
+      <View>
+        <SectionHeader>Аккаунт</SectionHeader>
+        <Card style={{ padding: 0 }}>
+          <Row first title="Вход и синхронизация" detail="Скоро" />
+        </Card>
+        <Txt kind="footnote" color="labelSecondary" style={styles.note}>Прогресс хранится на этом устройстве. С появлением аккаунта он будет синхронизироваться между телефоном и сайтом.</Txt>
+      </View>
+
+      <View>
+        <SectionHeader>Справка</SectionHeader>
+        <Card style={{ gap: 8 }}>
+          <Txt kind="callout">Элемент считается выученным после верных ответов в три разных дня — приложение само предложит, что повторить.</Txt>
+          <Txt kind="callout" color="labelSecondary">Транскрипция: қ — ق, з̃ — ذ, с̃ — ث, ж — ج, ` — ع, ' — хамза; долгие «ии», «уу» удваиваются.</Txt>
+        </Card>
+        <View style={{ alignItems: 'center', paddingTop: 12 }}>
+          <Button variant="plain" title="Сбросить прогресс" onPress={confirmReset} />
+          <Txt kind="caption" color="labelTertiary">Kalimo 2.0 · {Platform.OS === 'ios' ? 'iOS' : Platform.OS}</Txt>
+        </View>
+      </View>
+    </ScrollView>
+  );
+}
+
 const styles = StyleSheet.create({
-  body: { padding: 18, paddingTop: 8, gap: 22, width: '100%', maxWidth: 600, alignSelf: 'center' },
-  group: { padding: 4 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 13, paddingVertical: 10, minHeight: 54 },
-  title: { flex: 1, gap: 2 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10 },
-  swatch: { width: '48.5%', borderWidth: 2, borderRadius: 18, padding: 12, gap: 9 },
-  sample: { borderRadius: 10, padding: 10, gap: 6 },
-  line: { height: 5, borderRadius: 3, opacity: 0.85 },
-  caption: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  body: { paddingHorizontal: 16, gap: 12, width: '100%', maxWidth: 600, alignSelf: 'center' },
+  heading: { fontSize: 26, lineHeight: 34, letterSpacing: -0.7, fontWeight: '800' },
+  grid: { flexDirection: 'row', gap: 8 },
+  stack: { flexDirection: 'column' },
+  horizontal: { flexDirection: 'row', flex: 0, gap: 16 },
+  option: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 5, paddingVertical: 9, paddingHorizontal: 3, borderRadius: 17, borderWidth: 2 },
+  name: { fontWeight: '700', flexShrink: 1, textAlign: 'center' },
+  preview: { width: 52, gap: 3 },
+  banner: { height: 7, borderRadius: 3, backgroundColor: '#3253FC' },
+  tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 3 },
+  tile: { width: 24, borderRadius: 3 },
+  dots: { flexDirection: 'row', alignSelf: 'center', gap: 16, height: 6 },
+  dot: { width: 6, height: 6, borderRadius: 3 },
+  pill: { borderRadius: 6, width: 42, height: 6, alignSelf: 'center' },
+  pillFill: { borderRadius: 6, width: '50%', height: 6 },
+  swatches: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 8 },
+  swatch: { minHeight: 46, flexDirection: 'row', alignItems: 'center', gap: 9, paddingHorizontal: 11, paddingVertical: 6, borderRadius: 16, borderWidth: 2 },
+  badge: { width: 23, height: 23, alignItems: 'center', justifyContent: 'center', borderRadius: 12 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 7, minHeight: 48 },
+  note: { paddingHorizontal: 16, paddingTop: 6 },
 });

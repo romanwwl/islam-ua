@@ -70,7 +70,7 @@ function PracticeHome() {
           style={[styles.streak, { backgroundColor: colors.card, borderColor: colors.separator }]}>
           <Flame/><Txt style={styles.bold}>{streak}</Txt>
         </Tap>
-        <Tap accessibilityRole="button" accessibilityLabel="Оформление" onPress={() => router.push('/appearance')} style={styles.icon}>
+        <Tap accessibilityRole="button" accessibilityLabel="Оформление" onPress={() => router.navigate('/profile')} style={styles.icon}>
           <Icon name="sliders" size={24}/>
         </Tap>
       </View>

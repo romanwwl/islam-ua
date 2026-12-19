@@ -1,1 +1,1 @@
-export { default } from '../components/AppearanceSettings';
+export { AppearanceRedirect as default } from '../components/AppearanceSettings';
