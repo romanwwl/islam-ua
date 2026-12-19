@@ -41,7 +41,7 @@ export default function Pictures() {
   const small = available < 710;
   const gap = small ? 10 : 14;
   const side = Math.floor(Math.min((width - 36 - gap) / 2, 230, Math.max(112, (available - (small ? 328 : 372)) / 2)));
-  const fontSize = Math.min(small ? 51 : 64, (width - 48) / Math.max(4.3, (word?.ar.normalize('NFD').replace(/\p{M}/gu, '').length ?? 1) * .49));
+  const fontSize = Math.min(small ? 51 : 64, (Math.min(width, 510) - 48) / Math.max(4.3, (word?.ar.normalize('NFD').replace(/\p{M}/gu, '').length ?? 1) * .55));
   useEffect(() => { if (!round.answers.length) saveRound(round); }, [round]);
   function choose(id: HomeId | null) {
     if (answered || locked.current) return;
