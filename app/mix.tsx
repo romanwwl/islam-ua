@@ -59,7 +59,7 @@ export default function MixScreen() {
         {q ? <>
           <Txt kind="headline" style={styles.prompt}>{prompts[q.kind]}</Txt>
           <Card style={styles.face}>
-            <Ar bold style={{ fontSize: q.kind === 'alphabet' ? 76 : 46, lineHeight: q.kind === 'alphabet' ? 110 : 72, textAlign: 'center' }}>{displayPrompt(q.prompt)}</Ar>
+            <Ar kind={q.kind === 'alphabet' ? 'arLetter' : 'arText'} bold style={{ fontSize: q.kind === 'alphabet' ? 76 : 46, lineHeight: q.kind === 'alphabet' ? 110 : 72, textAlign: 'center' }}>{displayPrompt(q.prompt)}</Ar>
             {q.hint && <Txt color="labelSecondary">{q.hint}</Txt>}
             {q.audio && <Button small variant="gray" title="Слушать" icon={<Icon name="speaker" color={colors.accent} size={18}/>} onPress={() => playLetter(q.audio)}/>}
           </Card>
