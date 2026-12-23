@@ -30,14 +30,23 @@ const shuffleWith = <T,>(arr: T[], r: () => number) => { const a = [...arr]; for
 export const SPELL_WORDS: SpellWord[] = WORDS.filter(w => !w.ar.includes(' ') && skeleton(w.ar).length >= 3 && skeleton(w.ar).length <= 7)
   .map(w => ({ ...w, sk: skeleton(w.ar) }));
 
-/* Плитки для сборки слова: буквы слова + 2 похожие + 1 случайная */
+// Visual order from left to right, with a dedicated row for hamza and madda.
+export const KEYBOARD = ['ضصثقفغعهخحج', 'شسيبلاتنمكة', 'ظطذدزروى', 'ءأإآؤئ'] as const;
+
+// Keep the exact spelling (including repeated letters), but don't add a
+// competing alif just because the word contains another form of alif.
+const alifs = new Set(['ا', 'أ', 'إ', 'آ']);
 export function tilesFor(w: SpellWord): string[] {
   const r = rng('t' + w.ar);
   const letters = [...w.sk];
-  const pool = [...new Set(letters.flatMap(similar))].filter(x => !letters.includes(x));
+  const hasAlif = letters.some(ch => alifs.has(ch));
+  const eligible = (ch: string) => !letters.includes(ch) && !(hasAlif && alifs.has(ch));
+  const pool = [...new Set(letters.flatMap(similar))].filter(eligible);
   const extra = shuffleWith(pool, r).slice(0, 2);
-  const rest = ALL.filter(x => !letters.includes(x) && !extra.includes(x));
-  if (rest.length) extra.push(rest[Math.floor(r() * rest.length)]);
+  for (const ch of shuffleWith(ALL.filter(eligible), r)) {
+    if (extra.length === 3) break;
+    if (!extra.includes(ch) && !(alifs.has(ch) && extra.some(x => alifs.has(x)))) extra.push(ch);
+  }
   return shuffleWith([...letters, ...extra], r);
 }
 
@@ -56,12 +65,21 @@ export const MISSING: MissingItem[] = SPELL_WORDS.map(w => {
   return { ...w, idx, letter, opts };
 });
 
-/* Слово с пропуском: [до, пропуск, после] — пропуск рисуется тэтвилами, после несоединяемой буквы — разрыв */
+// Keep the blank on the same line as the word. The quiz underlines the
+// transparent gap run below the baseline, so render the dots in the visible
+// run instead. RTL marks anchor edge blanks and joiners keep contextual forms.
+const SLOT = '\u200F\u202F···\u202F\u200F';
+const JOIN = '\u200D';
 export function gapParts(sk: string, idx: number): { before: string; gap: string; after: string } {
-  const L = [...sk];
-  const before = L.slice(0, idx).join(''), after = L.slice(idx + 1).join('');
-  const brk = after && NONCONNECT.has(L[idx]) ? ZWNJ : '';
-  return { before, gap: TATWEEL + TATWEEL + TATWEEL, after: brk + after };
+  const before = sk.slice(0, idx);
+  const after = sk.slice(idx + 1);
+  const joinLeft = after && !NONCONNECT.has(sk[idx]) && after[0] !== 'ء';
+  const joinRight = before && !NONCONNECT.has(sk[idx - 1]) && sk[idx] !== 'ء';
+  return {
+    before: before + (joinRight ? JOIN : '') + SLOT,
+    gap: '',
+    after: (joinLeft ? JOIN : '') + after,
+  };
 }
 
 export type HarakatItem = SpellWord & { opts: string[] };

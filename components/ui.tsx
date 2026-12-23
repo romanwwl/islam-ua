@@ -20,10 +20,12 @@ export function Txt({ kind = 'body', color = 'label', style, children, ...rest }
   const flat = StyleSheet.flatten(style) as TextStyle | undefined;
   const weight = flat?.fontWeight ?? t.fontWeight;
   const family = rounded ? FONTS.rounded : ui(weight);
+  // A larger inline Arabic letter needs a taller first line than its Russian caption.
+  const hasInlineText = Array.isArray(children) && children.some(child => React.isValidElement(child) && child.type === Text);
   return (
     <Text
       {...rest}
-      style={[{ fontSize: t.fontSize, lineHeight: t.lineHeight, fontWeight: t.fontWeight, letterSpacing: t.letterSpacing ?? 0, color: c, fontFamily: family, fontVariant: rounded ? ['tabular-nums'] : undefined }, style, family ? { fontFamily: family } : null]}
+      style={[{ fontSize: t.fontSize, lineHeight: hasInlineText ? undefined : t.lineHeight, fontWeight: t.fontWeight, letterSpacing: t.letterSpacing ?? 0, color: c, fontFamily: family, fontVariant: rounded ? ['tabular-nums'] : undefined }, style, family ? { fontFamily: family } : null]}
     >{children}</Text>
   );
 }
@@ -48,8 +50,12 @@ export function Ar({ kind = 'arText', color = 'arabic', bold = false, style, chi
       </View>
     );
   }
+  // iOS can crop marks above/below the baseline with tight fixed line heights.
+  // Keep the complete shaped word together and use the font's own vertical metrics.
+  const marked = typeof children === 'string' && /[آأؤإئً-ٰٟ]/u.test(children);
   return (
-    <Text {...rest} style={[{ fontFamily: family, fontSize: t.fontSize, lineHeight: t.lineHeight, color: c, writingDirection: 'rtl', textAlign: 'right' }, style]}>{children}</Text>
+    <Text {...rest} style={[{ fontFamily: family, fontSize: t.fontSize, lineHeight: t.lineHeight, color: c,
+      writingDirection: 'rtl', textAlign: 'right' }, style, marked && { lineHeight: undefined }]}>{children}</Text>
   );
 }
 
