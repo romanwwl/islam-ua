@@ -30,14 +30,23 @@ const shuffleWith = <T,>(arr: T[], r: () => number) => { const a = [...arr]; for
 export const SPELL_WORDS: SpellWord[] = WORDS.filter(w => !w.ar.includes(' ') && skeleton(w.ar).length >= 3 && skeleton(w.ar).length <= 7)
   .map(w => ({ ...w, sk: skeleton(w.ar) }));
 
-/* Плитки для сборки слова: буквы слова + 2 похожие + 1 случайная */
+// Visual order from left to right, with a dedicated row for hamza and madda.
+export const KEYBOARD = ['ضصثقفغعهخحج', 'شسيبلاتنمكة', 'ظطذدزروى', 'ءأإآؤئ'] as const;
+
+// Keep the exact spelling (including repeated letters), but don't add a
+// competing alif just because the word contains another form of alif.
+const alifs = new Set(['ا', 'أ', 'إ', 'آ']);
 export function tilesFor(w: SpellWord): string[] {
   const r = rng('t' + w.ar);
   const letters = [...w.sk];
-  const pool = [...new Set(letters.flatMap(similar))].filter(x => !letters.includes(x));
+  const hasAlif = letters.some(ch => alifs.has(ch));
+  const eligible = (ch: string) => !letters.includes(ch) && !(hasAlif && alifs.has(ch));
+  const pool = [...new Set(letters.flatMap(similar))].filter(eligible);
   const extra = shuffleWith(pool, r).slice(0, 2);
-  const rest = ALL.filter(x => !letters.includes(x) && !extra.includes(x));
-  if (rest.length) extra.push(rest[Math.floor(r() * rest.length)]);
+  for (const ch of shuffleWith(ALL.filter(eligible), r)) {
+    if (extra.length === 3) break;
+    if (!extra.includes(ch) && !(alifs.has(ch) && extra.some(x => alifs.has(x)))) extra.push(ch);
+  }
   return shuffleWith([...letters, ...extra], r);
 }
 
