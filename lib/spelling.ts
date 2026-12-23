@@ -65,12 +65,21 @@ export const MISSING: MissingItem[] = SPELL_WORDS.map(w => {
   return { ...w, idx, letter, opts };
 });
 
-/* Слово с пропуском: [до, пропуск, после] — пропуск рисуется тэтвилами, после несоединяемой буквы — разрыв */
+// Keep the blank on the same line as the word. The quiz underlines the
+// transparent gap run below the baseline, so render the dots in the visible
+// run instead. RTL marks anchor edge blanks and joiners keep contextual forms.
+const SLOT = '\u200F\u202F···\u202F\u200F';
+const JOIN = '\u200D';
 export function gapParts(sk: string, idx: number): { before: string; gap: string; after: string } {
-  const L = [...sk];
-  const before = L.slice(0, idx).join(''), after = L.slice(idx + 1).join('');
-  const brk = after && NONCONNECT.has(L[idx]) ? ZWNJ : '';
-  return { before, gap: TATWEEL + TATWEEL + TATWEEL, after: brk + after };
+  const before = sk.slice(0, idx);
+  const after = sk.slice(idx + 1);
+  const joinLeft = after && !NONCONNECT.has(sk[idx]) && after[0] !== 'ء';
+  const joinRight = before && !NONCONNECT.has(sk[idx - 1]) && sk[idx] !== 'ء';
+  return {
+    before: before + (joinRight ? JOIN : '') + SLOT,
+    gap: '',
+    after: (joinLeft ? JOIN : '') + after,
+  };
 }
 
 export type HarakatItem = SpellWord & { opts: string[] };
